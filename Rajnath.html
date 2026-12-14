@@ -1,0 +1,707 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkillSwap Credit Club</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#faf9ef;color:#073b2b}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+
+.top-banner{background:#004d38;color:white;text-align:center;padding:10px;font-weight:bold;letter-spacing:3px;font-size:13px}
+.navbar{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;padding:17px 4%;background:#fffef7;border-bottom:1px solid #e8e2d0;position:sticky;top:0;z-index:10}
+.logo{font-size:23px;font-weight:900;color:#063e2d}
+.logo span{color:#e5a925}
+.nav-links{display:flex;gap:8px;flex-wrap:wrap}
+.nav-links button{border:0;background:transparent;padding:12px 15px;border-radius:25px;color:#53675d;font-weight:bold}
+.nav-links button:hover,.nav-links button.active{background:#f2efdf;color:#004c36}
+.nav-right{display:flex;align-items:center;gap:12px}
+.credits{background:#ffc43c;color:#533b00;padding:12px 18px;border-radius:25px;font-weight:bold}
+
+/* PROFILE DROPDOWN */
+.profile-wrap{position:relative}
+.profile{padding:12px 17px;border:1px solid #ddd6c5;border-radius:25px;background:white;color:#183b2e;font-weight:bold}
+.profile-menu{display:none;position:absolute;right:0;top:calc(100% + 10px);width:220px;background:white;border:1px solid #e4dfd1;border-radius:16px;padding:8px;box-shadow:0 12px 30px #0002;z-index:100}
+.profile-menu.open{display:block}
+.profile-menu p{font-size:11px;color:#758078;font-weight:bold;letter-spacing:1px;padding:9px 10px}
+.profile-menu button{display:block;width:100%;padding:12px 10px;border:0;border-radius:10px;background:white;color:#244638;text-align:left}
+.profile-menu button:hover,.profile-menu button.selected{background:#eaf5ed;color:#00613e}
+.check{float:right;color:#07834e;font-weight:bold}
+
+.page{display:none;padding:45px 4%;min-height:80vh}
+.page.active{display:block}
+.heading{margin-bottom:28px}
+.heading h1{font-size:36px;margin-bottom:10px}
+.heading p{color:#64736b;line-height:1.6}
+.container{max-width:1200px;margin:auto}
+
+.market-hero{position:relative;overflow:hidden;padding:55px 45px;border-radius:30px;background:linear-gradient(120deg,#003e2c,#087451);color:white;margin-bottom:28px;box-shadow:0 15px 35px #004d3820}
+.market-hero:after{content:"";position:absolute;width:330px;height:330px;border-radius:50%;background:#ffffff0d;right:-80px;top:-120px}
+.hero-content{position:relative;z-index:1;max-width:700px}
+.hero-label{display:inline-block;background:#ffffff20;color:#ffe29a;border:1px solid #ffffff30;padding:8px 14px;border-radius:30px;font-size:12px;font-weight:bold;letter-spacing:2px;margin-bottom:20px}
+.market-hero h1{font-size:clamp(34px,5vw,55px);line-height:1.1;margin-bottom:18px;max-width:650px}
+.market-hero h1 span{color:#ffc94f}
+.market-hero p{color:#d9eee4;line-height:1.8;font-size:16px;max-width:560px;margin-bottom:25px}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+.hero-btn{border:0;border-radius:12px;padding:14px 22px;font-weight:bold;background:#ffc43c;color:#493500}
+.hero-btn:hover{background:#ffda78;transform:translateY(-2px)}
+.hero-btn-outline{background:transparent;color:white;border:1px solid #ffffff80}
+.hero-btn-outline:hover{background:#ffffff18}
+
+.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:25px 0 35px}
+.hero-stat{background:white;border:1px solid #e8e2d0;border-radius:18px;padding:20px;box-shadow:0 5px 18px #00000008}
+.hero-stat strong{display:block;font-size:25px;color:#004b35;margin-bottom:6px}
+.hero-stat span{font-size:13px;color:#69766e}
+.section-intro{display:flex;justify-content:space-between;align-items:end;gap:15px;flex-wrap:wrap;margin:30px 0 15px}
+.section-intro h2{font-size:25px;color:#073b2b}
+.section-intro p{color:#68776e;font-size:14px;margin-top:6px}
+
+.search-panel{padding:20px;background:white;border:1px solid #e8e2d0;border-radius:22px;margin:25px 0;box-shadow:0 5px 18px #00000008}
+.search-row{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}
+.search-row input,.search-row select,.form-control{width:100%;padding:13px;border:1px solid #ddd8ca;border-radius:12px;background:#fffefa;outline:none;color:#000}
+.search-row input:focus,.search-row select:focus,.form-control:focus{border-color:#087451;box-shadow:0 0 0 3px #08745118}
+.categories{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.categories button{padding:10px 17px;border:1px solid #e2dccd;border-radius:25px;background:#fffdf6;color:#4e6459}
+.categories button.active{background:#004b35;color:white;border-color:#004b35}
+.card-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.skill-card,.white-card{background:white;border:1px solid #e4dfd1;border-radius:22px;padding:23px;box-shadow:0 5px 15px #00000008;transition:transform .2s}
+.skill-card:hover{transform:translateY(-5px);box-shadow:0 12px 25px #004b3518}
+.card-top{display:flex;justify-content:space-between;align-items:center}
+.tag{display:inline-block;background:#d9f3df;color:#145b38;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:bold}
+.price-tag{background:#ffc43c;color:#594000;padding:7px 12px;border-radius:20px;font-size:12px;font-weight:bold}
+.skill-card h2{font-size:21px;margin:20px 0 10px}
+.skill-card p{color:#64736b;line-height:1.6;min-height:48px}
+.meta{display:flex;gap:14px;flex-wrap:wrap;color:#64736b;font-size:13px;margin:18px 0}
+.card-footer{border-top:1px solid #e9e3d6;padding-top:15px;display:flex;justify-content:space-between;align-items:center}
+.mentor-name{font-weight:bold}
+.btn{border:0;border-radius:12px;background:#004c36;color:white;padding:12px 20px;font-weight:bold}
+.btn:hover{background:#087452}
+.btn-secondary{background:#f1eddf;color:#174b38}
+.empty{text-align:center;padding:55px 20px;border:1px dashed #ddd5c3;border-radius:20px;color:#64736b;margin-top:20px}
+.empty button{margin-top:18px}
+
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin:25px 0}
+.tabs button{padding:11px 20px;border:1px solid #ddd8ca;background:white;border-radius:25px;color:#52645a}
+.tabs button.active{background:#004b35;color:white}
+.session-card{display:flex;justify-content:space-between;gap:15px;align-items:center;flex-wrap:wrap;margin-bottom:15px}
+.session-card h3{margin:8px 0}
+.session-card p{color:#68776e;font-size:14px;line-height:1.7}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:25px 0}
+.stat{background:white;border:1px solid #e5dfd0;border-radius:20px;padding:25px}
+.stat p{color:#65746a;margin-bottom:15px}
+.stat h2{font-size:32px}
+.create-form{background:white;padding:25px;border-radius:20px;border:1px solid #e5dfd0;margin-top:25px}
+.create-form label,.booking-card label{display:block;font-weight:bold;margin:18px 0 9px}
+.create-form textarea{min-height:100px;resize:vertical}
+.create-form .btn{margin-top:18px}
+
+.wallet-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:18px;margin:25px 0}
+.wallet-balance{background:#004b35;color:white;padding:30px;border-radius:23px}
+.wallet-balance h2{font-size:52px;margin:20px 0}
+.wallet-balance p{color:#d2eee1}
+.transaction{background:white;border:1px solid #e5dfd0;border-radius:15px;padding:18px;display:flex;justify-content:space-between;gap:15px;margin:12px 0}
+.transaction p{color:#718078;font-size:13px;margin-top:5px}
+.positive{color:#07834e;font-weight:bold}
+.negative{color:#d45b54;font-weight:bold}
+
+.booking-page{background:linear-gradient(135deg,#fff0f6,#f0edff,#e5f7ff)}
+.booking-container{display:grid;grid-template-columns:1.2fr .8fr;gap:25px;max-width:1050px;margin:auto}
+.booking-card,.booking-info{padding:32px;border-radius:25px;background:white;box-shadow:0 12px 35px #6650a51b}
+.booking-card h2{font-size:26px}
+.booking-card input,.booking-card select{width:100%;padding:14px;border:1px solid #e2d9ee;border-radius:12px;background:#fff;color:#000}
+.time-slots{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.time-slots button{padding:13px;border:1px solid #dcd0f7;border-radius:12px;background:#f6f0ff;color:#7045c7;font-weight:bold}
+.time-slots button.active{color:white;background:linear-gradient(120deg,#8154e8,#ba63d8)}
+.booking-price{display:flex;justify-content:space-between;align-items:center;padding:18px;margin-top:22px;border-radius:15px;background:linear-gradient(120deg,#fff0d9,#ffe2f1)}
+.booking-price strong{color:#a343a6}
+.confirm-booking{width:100%;padding:16px;margin-top:20px;border:0;border-radius:14px;color:white;font-weight:bold;background:linear-gradient(120deg,#7751e8,#c15acb,#ef77a8)}
+.booking-info{color:white;background:linear-gradient(145deg,#6843c7,#9954d8,#e17db9);display:flex;flex-direction:column;justify-content:center}
+.booking-info h2{font-size:34px;margin:20px 0}
+.booking-info p{line-height:1.8;color:#f6eaff}
+.booking-icon{font-size:50px;margin-bottom:15px}
+.info-item{padding:13px 0;border-bottom:1px solid #ffffff35}
+.mentor-highlight{margin-top:25px;padding:17px;border-radius:16px;background:#ffffff25;display:flex;align-items:center;gap:12px}
+.mentor-avatar{font-size:30px}
+.mentor-star{margin-left:auto}
+
+@media(max-width:800px){
+.navbar{position:relative}
+.nav-links{order:3;width:100%;overflow-x:auto}
+.nav-links button{white-space:nowrap}
+.card-grid,.booking-container{grid-template-columns:1fr}
+.search-row{grid-template-columns:1fr}
+.wallet-grid,.stats,.hero-stats{grid-template-columns:1fr}
+.heading h1{font-size:29px}
+.market-hero{padding:35px 24px}
+.market-hero h1{font-size:36px}
+}
+</style>
+</head>
+<body>
+
+<div class="top-banner">RAJNATH SINGH</div>
+
+<nav class="navbar">
+  <div class="logo">🟢 SkillSwap</div>
+
+  <div class="nav-links">
+    <button class="active" onclick="showPage('marketplace',this)">Marketplace</button>
+    <button onclick="showPage('sessions',this)">My Sessions</button>
+    <button onclick="showPage('mentor',this)">Mentor Desk</button>
+    <button onclick="showPage('wallet',this)">Wallet</button>
+    <button onclick="showPage('booking',this)">Book Session</button>
+  </div>
+
+  <div class="nav-right">
+    <div class="credits">🪙 <span id="navCredits">10</span></div>
+
+    <!-- PROFILE DROPDOWN -->
+    <div class="profile-wrap">
+      <button class="profile" id="profileButton" onclick="toggleProfileMenu()" aria-expanded="false">
+        Ananya Rao ▾
+      </button>
+
+      <div class="profile-menu" id="profileMenu">
+        <p>SWITCH PROFILE</p>
+        <button onclick="selectProfile('Ananya Rao')">👩🏻 Ananya Rao <span class="check"></span></button>
+        <button onclick="selectProfile('Rajnath Singh')">👨🏻 Rajnath Singh <span class="check"></span></button>
+        <button onclick="selectProfile('Maya Chen')">👩🏻 Maya Chen <span class="check"></span></button>
+        <button onclick="selectProfile('Aarav Mehta')">👨🏻 Aarav Mehta <span class="check"></span></button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main class="container">
+
+<section id="marketplace" class="page active">
+  <div class="market-hero">
+    <div class="hero-content">
+      <span class="hero-label">✦ SKILLS GROW BETTER TOGETHER</span>
+      <h1>Share what you know. <span>Learn what you love.</span></h1>
+      <p>Welcome to SkillSwap Credit Club — a community where your knowledge has value. Teach a skill, earn credits, and use them to learn something new.</p>
+      <div class="hero-actions">
+        <button class="hero-btn" onclick="document.getElementById('searchSkill').focus();document.getElementById('searchSkill').scrollIntoView({behavior:'smooth',block:'center'})">Explore Skills ↗</button>
+        <button class="hero-btn hero-btn-outline" onclick="showPage('mentor',document.querySelectorAll('.nav-links button')[2])">Become a Mentor</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-stats">
+    <div class="hero-stat"><strong>10 Credits</strong><span>Your starting learning balance</span></div>
+    <div class="hero-stat"><strong>1:1 Learning</strong><span>Personal sessions with mentors</span></div>
+    <div class="hero-stat"><strong>Community</strong><span>Learn and teach together</span></div>
+  </div>
+
+  <div class="section-intro">
+    <div><h2>Find your next skill</h2><p>Explore sessions shared by community mentors.</p></div>
+  </div>
+
+  <div class="search-panel">
+    <div class="search-row">
+      <input id="searchSkill" placeholder="⌕ Search skills or mentors..." oninput="renderSkills()">
+      <select id="levelFilter" onchange="renderSkills()">
+        <option value="All">All levels</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option>
+      </select>
+      <select id="sortFilter" onchange="renderSkills()">
+        <option value="Newest">Newest first</option><option value="Price">Lowest credits</option>
+      </select>
+    </div>
+    <div class="categories" id="categories">
+      <button class="active" onclick="setCategory('All',this)">All</button>
+      <button onclick="setCategory('Coding',this)">Coding</button>
+      <button onclick="setCategory('Design',this)">Design</button>
+      <button onclick="setCategory('Music',this)">Music</button>
+      <button onclick="setCategory('Languages',this)">Languages</button>
+      <button onclick="setCategory('Data',this)">Data</button>
+    </div>
+  </div>
+  <p id="skillCount" style="margin-bottom:15px;color:#64736b"></p>
+  <div class="card-grid" id="skillGrid"></div>
+</section>
+
+<section id="sessions" class="page">
+  <div class="heading">
+    <h1>My Sessions</h1>
+    <p id="sessionsIntro">Sessions Ananya Rao has booked. Cancel an upcoming one and the credits come straight back.</p>
+  </div>
+  <div class="tabs" id="sessionTabs">
+    <button class="active" onclick="setSessionTab('All',this)">All (0)</button>
+    <button onclick="setSessionTab('Upcoming',this)">Upcoming (0)</button>
+    <button onclick="setSessionTab('Completed',this)">Completed (0)</button>
+    <button onclick="setSessionTab('Cancelled',this)">Cancelled (0)</button>
+  </div>
+  <div id="sessionList"></div>
+</section>
+
+<section id="mentor" class="page">
+  <div class="heading">
+    <h1>Mentor Desk</h1>
+    <p id="mentorIntro">Ananya Rao, share what you know. You earn credits when a session is marked completed.</p>
+  </div>
+  <div class="stats">
+    <div class="stat"><p>Credits earned</p><h2 id="earnedCredits">0</h2></div>
+    <div class="stat"><p>Upcoming sessions</p><h2 id="mentorUpcoming">0</h2></div>
+    <div class="stat"><p>Average rating</p><h2>—</h2></div>
+  </div>
+  <div class="create-form">
+    <h2>Create an offer</h2>
+    <form id="offerForm">
+      <label>Title</label>
+      <input class="form-control" id="offerTitle" required placeholder="e.g. Intro to watercolour">
+      <label>What will they learn?</label>
+      <textarea class="form-control" id="offerDescription" required placeholder="Describe your session..."></textarea>
+      <label>Category</label>
+      <select class="form-control" id="offerCategory">
+        <option>Coding</option><option>Design</option><option>Music</option><option>Languages</option><option>Data</option>
+      </select>
+      <label>Level</label>
+      <select class="form-control" id="offerLevel">
+        <option>Beginner</option><option>Intermediate</option><option>Advanced</option>
+      </select>
+      <label>Duration</label>
+      <select class="form-control" id="offerDuration">
+        <option value="30">30 Minutes</option><option value="45">45 Minutes</option><option value="60">60 Minutes</option>
+      </select>
+      <label>Credits</label>
+      <select class="form-control" id="offerPrice">
+        <option value="1">1 Credit</option><option value="2">2 Credits</option><option value="3">3 Credits</option><option value="4">4 Credits</option>
+      </select>
+      <button class="btn" type="submit">+ Publish Offer</button>
+    </form>
+  </div>
+  <h2 style="margin:30px 0 15px">My Offers</h2>
+  <div id="myOffers" class="card-grid"></div>
+</section>
+
+<section id="wallet" class="page">
+  <div class="heading">
+    <h1>Wallet</h1>
+    <p id="walletIntro">Ananya Rao's credits and every movement in and out.</p>
+  </div>
+  <div class="wallet-grid">
+    <div class="wallet-balance"><p>◉ Balance</p><h2 id="walletBalance">10</h2><p>credits available</p></div>
+    <div class="stat"><p>Earned by teaching</p><h2 class="positive" id="walletEarned">+0</h2></div>
+    <div class="stat"><p>Spent on sessions</p><h2 id="walletSpent">0</h2></div>
+  </div>
+  <h2 style="margin:30px 0 15px">Transaction history</h2>
+  <div id="transactions"></div>
+</section>
+
+<section id="booking" class="page booking-page">
+  <div class="heading" style="text-align:center">
+    <p style="color:#8855e8;font-weight:bold;letter-spacing:3px">✨ START LEARNING</p>
+    <h1>Book Your Session</h1>
+    <p>Choose your preferred time and learn something new.</p>
+  </div>
+
+  <div class="booking-container">
+    <div class="booking-card">
+      <h2>📚 Session Details</h2>
+      <p style="color:#888;margin-top:8px">Your learning journey starts here!</p>
+
+      <label>Choose Skill</label>
+      <select id="bookingSkill">
+        <option>Figma for Beginners</option><option>Python Made Simple</option>
+        <option>Conversational Spanish</option><option>Digital Marketing</option>
+        <option>Graphic Designing</option><option>Web Development</option>
+      </select>
+
+      <label>Mentor</label>
+      <select id="mentorName">
+        <option>Maya Chen</option><option>Rajnath Singh</option>
+        <option>Aarav Mehta</option><option>Priya Nair</option><option>Kabir Khan</option>
+      </select>
+
+      <label>Session Duration</label>
+      <select id="duration"><option value="30">30 Minutes</option><option value="60">60 Minutes</option></select>
+
+      <label>Select Date</label>
+      <input type="date" id="bookingDate">
+
+      <label>Available Time Slot</label>
+      <div class="time-slots">
+        <button type="button" onclick="selectSlot(this)">10:00 AM</button>
+        <button type="button" onclick="selectSlot(this)">12:00 PM</button>
+        <button type="button" onclick="selectSlot(this)">02:00 PM</button>
+        <button type="button" onclick="selectSlot(this)">04:00 PM</button>
+      </div>
+      <input type="hidden" id="selectedSlot">
+
+      <div class="booking-price">
+        <div><b>Session Cost</b><small style="display:block;color:#927b91;margin-top:5px">One-to-one learning</small></div>
+        <strong>💎 2 Credits</strong>
+      </div>
+      <button class="confirm-booking" onclick="confirmBooking()">Confirm Booking ↗</button>
+      <p id="bookingMessage" aria-live="polite" style="margin-top:15px;text-align:center"></p>
+    </div>
+
+    <div class="booking-info">
+      <div class="booking-icon">🎓</div>
+      <small style="letter-spacing:2px;color:#ffe2a9">YOUR FUTURE STARTS HERE</small>
+      <h2>Your next skill starts here.</h2>
+      <p>Book a one-to-one learning session with an experienced community mentor and discover your potential.</p>
+      <div class="info-item">✓ Personal learning experience</div>
+      <div class="info-item">✓ Flexible session timings</div>
+      <div class="info-item">✓ Learn at your own pace</div>
+      <div class="mentor-highlight">
+        <div class="mentor-avatar">👨‍🏫</div>
+        <div><small>FEATURED MENTOR</small><h3 style="margin:6px 0">Rajnath Singh</h3><p>Community Mentor</p></div>
+        <span class="mentor-star">⭐</span>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+/* PROFILE SWITCHER */
+let currentProfile="Ananya Rao";
+
+function toggleProfileMenu(){
+  const menu=document.getElementById("profileMenu");
+  const button=document.getElementById("profileButton");
+  const open=menu.classList.toggle("open");
+  button.setAttribute("aria-expanded",String(open));
+}
+
+function selectProfile(name){
+  currentProfile=name;
+  document.getElementById("profileButton").textContent=name+" ▾";
+
+  document.querySelectorAll(".profile-menu button").forEach(button=>{
+    const selected=button.textContent.includes(name);
+    button.classList.toggle("selected",selected);
+    button.querySelector(".check").textContent=selected?"✓":"";
+  });
+
+  document.getElementById("sessionsIntro").textContent=
+    "Sessions "+name+" has booked. Cancel an upcoming one and the credits come straight back.";
+
+  document.getElementById("mentorIntro").textContent=
+    name+", share what you know. You earn credits when a session is marked completed.";
+
+  document.getElementById("walletIntro").textContent=
+    name+"'s credits and every movement in and out.";
+
+  closeProfileMenu();
+  renderAll();
+}
+
+function closeProfileMenu(){
+  document.getElementById("profileMenu").classList.remove("open");
+  document.getElementById("profileButton").setAttribute("aria-expanded","false");
+}
+
+document.addEventListener("click",function(event){
+  if(!event.target.closest(".profile-wrap"))closeProfileMenu();
+});
+document.addEventListener("keydown",function(event){
+  if(event.key==="Escape")closeProfileMenu();
+});
+
+/* DATA */
+let credits=10,earned=0,spent=0;
+let sessions=[];
+let transactions=[{title:"Welcome credits",detail:"Starting balance",amount:10}];
+let offers=[];
+let category="All",sessionTab="All";
+
+const skills=[
+{title:"React basics in one sitting",desc:"Components, props and state explained with a small app we build together.",category:"Coding",level:"Beginner",duration:60,price:3,mentor:"Aarav Mehta"},
+{title:"Code review for your side project",desc:"Share your repo and get practical feedback on structure and readability.",category:"Coding",level:"Intermediate",duration:45,price:4,mentor:"Aarav Mehta"},
+{title:"Figma for absolute beginners",desc:"Frames, auto layout and components, from a blank file to a clean screen.",category:"Design",level:"Beginner",duration:60,price:2,mentor:"Priya Nair"},
+{title:"Portfolio critique",desc:"An honest walkthrough of your design portfolio with clear next steps.",category:"Design",level:"Advanced",duration:45,price:3,mentor:"Priya Nair"},
+{title:"Your first three guitar chords",desc:"Learn G, C and D and play a full song by the end of the session.",category:"Music",level:"Beginner",duration:45,price:2,mentor:"Kabir Khan"},
+{title:"Fingerstyle guitar patterns",desc:"Travis picking and simple arrangements for players who know open chords.",category:"Music",level:"Intermediate",duration:60,price:4,mentor:"Kabir Khan"},
+{title:"Spoken English confidence",desc:"Practice everyday conversations and improve your speaking confidence.",category:"Languages",level:"Beginner",duration:30,price:1,mentor:"Neha Sharma"},
+{title:"Spanish for travellers",desc:"Useful phrases and conversations for your next trip.",category:"Languages",level:"Beginner",duration:45,price:3,mentor:"Sofia"},
+{title:"Excel and data analysis",desc:"Learn spreadsheets, formulas and simple data analysis.",category:"Data",level:"Intermediate",duration:60,price:3,mentor:"Arjun"},
+{title:"Python Made Simple",desc:"Start learning Python with easy practical examples.",category:"Coding",level:"Beginner",duration:60,price:2,mentor:"Maya Chen"}
+];
+
+/* NAVIGATION */
+function showPage(id,btn){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  document.querySelectorAll(".nav-links button").forEach(b=>b.classList.remove("active"));
+  if(btn)btn.classList.add("active");
+  renderAll();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function openBooking(skill,mentor){
+  document.getElementById("bookingSkill").value=skill;
+  document.getElementById("mentorName").value=mentor;
+  document.getElementById("bookingMessage").textContent="";
+  document.getElementById("selectedSlot").value="";
+  document.querySelectorAll(".time-slots button").forEach(b=>b.classList.remove("active"));
+  showPage("booking",document.querySelectorAll(".nav-links button")[4]);
+}
+
+/* MARKETPLACE */
+function setCategory(value,btn){
+  category=value;
+  document.querySelectorAll(".categories button").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  renderSkills();
+}
+
+function renderSkills(){
+  const search=document.getElementById("searchSkill").value.toLowerCase();
+  const level=document.getElementById("levelFilter").value;
+  const sort=document.getElementById("sortFilter").value;
+
+  let list=[...skills,...offers].filter(s=>
+    (category==="All"||s.category===category)&&
+    (level==="All"||s.level===level)&&
+    (s.title+" "+s.mentor+" "+s.category).toLowerCase().includes(search)
+  );
+
+  if(sort==="Price")list.sort((a,b)=>a.price-b.price);
+
+  document.getElementById("skillCount").textContent=list.length+" sessions";
+
+  document.getElementById("skillGrid").innerHTML=list.length?list.map(s=>`
+    <div class="skill-card">
+      <div class="card-top">
+        <span class="tag">${escapeHTML(s.category)}</span>
+        <span class="price-tag">${s.price} credits</span>
+      </div>
+      <h2>${escapeHTML(s.title)}</h2>
+      <p>${escapeHTML(s.desc)}</p>
+      <div class="meta">
+        <span>${s.level}</span>
+        <span>◷ ${s.duration} min</span>
+        <span>☆ No ratings yet</span>
+      </div>
+      <div class="card-footer">
+        <span class="mentor-name">${escapeHTML(s.mentor)}</span>
+        <button class="btn" onclick="openBooking('${escapeJS(s.title)}','${escapeJS(s.mentor)}')">Book</button>
+      </div>
+    </div>
+  `).join(""):`<div class="empty">No sessions found.</div>`;
+}
+
+/* DATE */
+function getLocalDateString(){
+  const today=new Date();
+  return `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;
+}
+function updateMinimumBookingDate(){
+  document.getElementById("bookingDate").min=getLocalDateString();
+}
+
+/* BOOKING */
+function selectSlot(btn){
+  document.querySelectorAll(".time-slots button").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById("selectedSlot").value=btn.textContent;
+}
+
+function confirmBooking(){
+  const skill=document.getElementById("bookingSkill").value;
+  const mentor=document.getElementById("mentorName").value;
+  const duration=document.getElementById("duration").value;
+  const date=document.getElementById("bookingDate").value;
+  const slot=document.getElementById("selectedSlot").value;
+  const msg=document.getElementById("bookingMessage");
+
+  updateMinimumBookingDate();
+
+  if(!date||!slot){
+    msg.style.color="#df386a";
+    msg.textContent="⚠️ Please select date and time!";
+    return;
+  }
+
+  if(date<getLocalDateString()){
+    msg.style.color="#df386a";
+    msg.textContent="⚠️ Please select today or a future date!";
+    return;
+  }
+
+  if(credits<2){
+    msg.style.color="#df386a";
+    msg.textContent="Not enough credits! Please check your wallet.";
+    return;
+  }
+
+  const conflict=sessions.some(s=>
+    s.date===date&&s.slot===slot&&s.status==="Upcoming"&&s.profile===currentProfile
+  );
+
+  if(conflict){
+    msg.style.color="#df386a";
+    msg.textContent="You already have a booking at this time.";
+    return;
+  }
+
+  credits-=2;
+  spent+=2;
+
+  sessions.push({
+    id:Date.now(),skill,mentor,duration,date,slot,
+    cost:2,status:"Upcoming",profile:currentProfile
+  });
+
+  transactions.unshift({
+    title:"Session booking",
+    detail:skill+" with "+mentor,
+    amount:-2
+  });
+
+  msg.style.color="#07834e";
+  msg.textContent="🎉 Booking Confirmed! 2 credits deducted.";
+  renderAll();
+}
+
+/* SESSIONS */
+function setSessionTab(tab,btn){
+  sessionTab=tab;
+  document.querySelectorAll("#sessionTabs button").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  renderSessions();
+}
+
+function renderSessions(){
+  const mySessions=sessions.filter(s=>s.profile===currentProfile);
+
+  const counts={
+    All:mySessions.length,
+    Upcoming:mySessions.filter(s=>s.status==="Upcoming").length,
+    Completed:mySessions.filter(s=>s.status==="Completed").length,
+    Cancelled:mySessions.filter(s=>s.status==="Cancelled").length
+  };
+
+  document.querySelectorAll("#sessionTabs button").forEach(b=>{
+    const label=b.textContent.split(" (")[0];
+    b.textContent=label+" ("+counts[label]+")";
+  });
+
+  const list=mySessions.filter(s=>sessionTab==="All"||s.status===sessionTab);
+
+  document.getElementById("sessionList").innerHTML=list.length?list.map(s=>`
+    <div class="white-card session-card">
+      <div>
+        <span class="tag">${s.status}</span>
+        <h3>${escapeHTML(s.skill)}</h3>
+        <p>Mentor: ${escapeHTML(s.mentor)}<br>
+        ${s.date} · ${escapeHTML(s.slot)} · ${s.duration} min<br>
+        Cost: ${s.cost} credits</p>
+      </div>
+      <div>
+        ${s.status==="Upcoming"?`
+          <button class="btn btn-secondary" onclick="cancelSession(${s.id})">Cancel</button>
+          <button class="btn" onclick="completeSession(${s.id})">Complete</button>
+        `:""}
+      </div>
+    </div>
+  `).join(""):`<div class="empty">No ${sessionTab.toLowerCase()} sessions yet.<br>
+    <button class="btn" onclick="showPage('marketplace',document.querySelectorAll('.nav-links button')[0])">Browse the marketplace</button>
+  </div>`;
+}
+
+function cancelSession(id){
+  const s=sessions.find(x=>x.id===id);
+  if(!s||s.status!=="Upcoming")return;
+  s.status="Cancelled";
+  credits+=s.cost;
+  spent-=s.cost;
+  transactions.unshift({title:"Booking refund",detail:s.skill,amount:s.cost});
+  renderAll();
+}
+
+function completeSession(id){
+  const s=sessions.find(x=>x.id===id);
+  if(!s||s.status!=="Upcoming")return;
+  s.status="Completed";
+  renderAll();
+}
+
+/* MENTOR DESK */
+document.getElementById("offerForm").addEventListener("submit",function(e){
+  e.preventDefault();
+
+  offers.push({
+    title:document.getElementById("offerTitle").value,
+    desc:document.getElementById("offerDescription").value,
+    category:document.getElementById("offerCategory").value,
+    level:document.getElementById("offerLevel").value,
+    duration:Number(document.getElementById("offerDuration").value),
+    price:Number(document.getElementById("offerPrice").value),
+    mentor:currentProfile
+  });
+
+  this.reset();
+  renderAll();
+  alert("🎉 Your offer has been published!");
+});
+
+function renderMentor(){
+  document.getElementById("earnedCredits").textContent=earned;
+  document.getElementById("mentorUpcoming").textContent=
+    sessions.filter(s=>s.status==="Upcoming"&&s.profile===currentProfile).length;
+
+  const myOffers=offers.filter(o=>o.mentor===currentProfile);
+
+  document.getElementById("myOffers").innerHTML=myOffers.length?
+    myOffers.map(o=>`
+      <div class="skill-card">
+        <span class="tag">${escapeHTML(o.category)}</span>
+        <h2>${escapeHTML(o.title)}</h2>
+        <p>${escapeHTML(o.desc)}</p>
+        <div class="meta">${o.level} · ${o.duration} min · ${o.price} credits</div>
+      </div>
+    `).join(""):`<div class="empty">You haven't created any offers yet.</div>`;
+}
+
+/* WALLET */
+function renderWallet(){
+  document.getElementById("walletBalance").textContent=credits;
+  document.getElementById("walletEarned").textContent="+"+earned;
+  document.getElementById("walletSpent").textContent=spent;
+
+  document.getElementById("transactions").innerHTML=transactions.map(t=>`
+    <div class="transaction">
+      <div><b>${escapeHTML(t.title)}</b><p>${escapeHTML(t.detail)}</p></div>
+      <span class="${t.amount>=0?'positive':'negative'}">
+        ${t.amount>0?'+':''}${t.amount}
+      </span>
+    </div>
+  `).join("");
+}
+
+/* REFRESH */
+function renderAll(){
+  document.getElementById("navCredits").textContent=credits;
+  renderSkills();
+  renderSessions();
+  renderMentor();
+  renderWallet();
+}
+
+/* SAFE TEXT */
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+function escapeJS(value){
+  return String(value).replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/[\r\n]/g," ");
+}
+
+/* INITIALIZATION */
+updateMinimumBookingDate();
+document.addEventListener("visibilitychange",()=>{
+  if(!document.hidden)updateMinimumBookingDate();
+});
+renderAll();
+</script>
+</body>
+</html>
